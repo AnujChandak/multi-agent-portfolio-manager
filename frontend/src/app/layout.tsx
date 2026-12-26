@@ -5,8 +5,8 @@ import './globals.css'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'Multi-Agent Investment System',
-  description: 'AI-powered investment analysis and portfolio management',
+  title: 'Multi-Agent Portfolio Manager',
+  description: 'Six-agent equity research pipeline with FinBERT sentiment, PyTorch LSTM forecasting, and Gemini 2.5 Flash rationales',
 }
 
 export default function RootLayout({

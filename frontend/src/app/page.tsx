@@ -2,13 +2,12 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import Navbar from '@/components/navbar'
-import ConfigNotice from '@/components/config-notice'
-import { 
-  BarChart3, 
-  Brain, 
-  TrendingUp, 
-  Shield, 
-  Zap, 
+import {
+  BarChart3,
+  Brain,
+  TrendingUp,
+  Shield,
+  Zap,
   Users,
   ArrowRight,
   CheckCircle
@@ -18,47 +17,42 @@ export default function HomePage() {
   return (
     <div className="min-h-screen">
       <Navbar />
-      
-      {/* Configuration Notice */}
-      <div className="container mx-auto px-4 py-4">
-        <ConfigNotice />
-      </div>
-      
+
       {/* Hero Section */}
       <section className="relative py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-primary/10 via-background to-secondary/10">
         <div className="container mx-auto text-center">
           <div className="max-w-4xl mx-auto">
             <h1 className="text-4xl md:text-6xl font-bold tracking-tight mb-6">
-              AI-Powered Investment
+              Multi-Agent Portfolio
               <span className="text-primary block">Intelligence</span>
             </h1>
             <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-              Harness the power of multiple AI agents to analyze markets, predict trends, 
-              and optimize your investment portfolio with unprecedented precision.
+              A six-agent equity research pipeline combining sector screening, technical indicators,
+              FinBERT news &amp; Reddit sentiment, PyTorch LSTM return forecasting, and Gemini 2.5 Flash rationales.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" asChild className="text-lg px-8 py-6">
-                <Link href="/auth/signup">
-                  Get Started <ArrowRight className="ml-2 h-5 w-5" />
+                <Link href="/dashboard">
+                  Open Dashboard <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
               <Button size="lg" variant="outline" asChild className="text-lg px-8 py-6">
-                <Link href="/about">Learn More</Link>
+                <Link href="/about">Architecture &amp; Team</Link>
               </Button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Features Section */}
+      {/* Agents Section */}
       <section className="py-20 px-4 sm:px-6 lg:px-8">
         <div className="container mx-auto">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold mb-4">
-              Multi-Agent Investment System
+              Six Specialized Agents
             </h2>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Our AI agents work together to provide comprehensive investment analysis
+              Sequential LangChain pipeline served over FastAPI
             </p>
           </div>
 
@@ -70,8 +64,8 @@ export default function HomePage() {
                 </div>
                 <CardTitle>Company Shortlisting Agent</CardTitle>
                 <CardDescription>
-                  Intelligently identifies and ranks potential investment opportunities 
-                  based on your preferences and market conditions.
+                  Screens 11 sectors via yahooquery with a 24-hour CSV cache, ranking liquid stocks by
+                  6-month momentum, volume, and volatility.
                 </CardDescription>
               </CardHeader>
             </Card>
@@ -83,8 +77,8 @@ export default function HomePage() {
                 </div>
                 <CardTitle>Data Ingestion Agent</CardTitle>
                 <CardDescription>
-                  Continuously collects and processes real-time market data, 
-                  news, and social sentiment from multiple sources.
+                  Pulls daily OHLCV bars and technical features from Alpha Vantage alongside news headlines
+                  (NewsAPI) and Reddit discussions (PRAW).
                 </CardDescription>
               </CardHeader>
             </Card>
@@ -96,8 +90,8 @@ export default function HomePage() {
                 </div>
                 <CardTitle>Technical Analysis Agent</CardTitle>
                 <CardDescription>
-                  Performs advanced technical analysis using multiple indicators 
-                  to identify trends and trading signals.
+                  Computes SMA (5/10/20/50), EMA (10/20/50), RSI-14, and MACD on historical OHLCV data
+                  to generate trend and crossover signals.
                 </CardDescription>
               </CardHeader>
             </Card>
@@ -109,8 +103,8 @@ export default function HomePage() {
                 </div>
                 <CardTitle>Sentiment Analysis Agent</CardTitle>
                 <CardDescription>
-                  Analyzes market sentiment from news articles, social media, 
-                  and financial reports to gauge market mood.
+                  Encodes news and Reddit titles with FinBERT embeddings (yiyanghkust/finbert-tone) and
+                  scores polarity via a trained Logistic Regression classifier.
                 </CardDescription>
               </CardHeader>
             </Card>
@@ -122,8 +116,8 @@ export default function HomePage() {
                 </div>
                 <CardTitle>Prediction Agent</CardTitle>
                 <CardDescription>
-                  Uses machine learning models to forecast stock prices 
-                  and market movements with high accuracy.
+                  Runs per-ticker PyTorch BalancedLSTM models (22 TA-Lib features, 10-day sequences,
+                  z-score scaling) to estimate next-day returns across 213 saved tickers.
                 </CardDescription>
               </CardHeader>
             </Card>
@@ -135,8 +129,8 @@ export default function HomePage() {
                 </div>
                 <CardTitle>Portfolio Manager Agent</CardTitle>
                 <CardDescription>
-                  Synthesizes all analysis to provide personalized investment 
-                  recommendations and portfolio optimization.
+                  Combines SMA (45%), RSI overrides (20%), MACD (15%), sentiment (10%), and LSTM (10%)
+                  into BUY/SELL/HOLD calls with Gemini 2.5 Flash rationales.
                 </CardDescription>
               </CardHeader>
             </Card>
@@ -144,48 +138,39 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Benefits Section */}
+      {/* Summary Section */}
       <section className="py-20 px-4 sm:px-6 lg:px-8 bg-muted/50">
         <div className="container mx-auto">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
               <h2 className="text-3xl md:text-4xl font-bold mb-6">
-                Why Choose Our Platform?
+                Built for Transparent Analysis
               </h2>
               <div className="space-y-4">
                 <div className="flex items-start space-x-3">
                   <CheckCircle className="h-6 w-6 text-primary mt-0.5" />
                   <div>
-                    <h3 className="font-semibold mb-1">Multi-Agent Intelligence</h3>
+                    <h3 className="font-semibold mb-1">Deterministic Scoring + LLM Rationale</h3>
                     <p className="text-muted-foreground">
-                      Six specialized AI agents working in harmony to analyze every aspect of your investments.
+                      Signals are scored reproducibly in Python before Gemini 2.5 Flash generates the written explanation.
                     </p>
                   </div>
                 </div>
                 <div className="flex items-start space-x-3">
                   <CheckCircle className="h-6 w-6 text-primary mt-0.5" />
                   <div>
-                    <h3 className="font-semibold mb-1">Real-Time Analysis</h3>
+                    <h3 className="font-semibold mb-1">Return-Based LSTM Forecasting</h3>
                     <p className="text-muted-foreground">
-                      Get up-to-the-minute market insights and recommendations based on live data.
+                      Evolved from a raw-price Min-Max baseline to z-score scaled return prediction with a clean 3-way split trainer.
                     </p>
                   </div>
                 </div>
                 <div className="flex items-start space-x-3">
                   <CheckCircle className="h-6 w-6 text-primary mt-0.5" />
                   <div>
-                    <h3 className="font-semibold mb-1">Personalized Recommendations</h3>
+                    <h3 className="font-semibold mb-1">Investor Profile Context</h3>
                     <p className="text-muted-foreground">
-                      Tailored investment strategies based on your risk tolerance and goals.
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-start space-x-3">
-                  <CheckCircle className="h-6 w-6 text-primary mt-0.5" />
-                  <div>
-                    <h3 className="font-semibold mb-1">Comprehensive Coverage</h3>
-                    <p className="text-muted-foreground">
-                      From technical analysis to sentiment tracking, we cover all investment angles.
+                      Risk tolerance and investment horizon flow from the dashboard into the analyst commentary.
                     </p>
                   </div>
                 </div>
@@ -194,19 +179,19 @@ export default function HomePage() {
             <div className="lg:pl-12">
               <Card className="p-8 bg-gradient-to-br from-primary/5 to-secondary/5 border-2">
                 <CardHeader className="text-center pb-6">
-                  <CardTitle className="text-2xl mb-2">Ready to Start?</CardTitle>
+                  <CardTitle className="text-2xl mb-2">Run an Analysis</CardTitle>
                   <CardDescription className="text-lg">
-                    Join thousands of investors who trust our AI-powered platform
+                    Screen a sector, pick your tickers, and inspect every agent signal
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="text-center">
                   <Button size="lg" asChild className="w-full text-lg py-6">
-                    <Link href="/auth/signup">
-                      Create Your Account <ArrowRight className="ml-2 h-5 w-5" />
+                    <Link href="/dashboard">
+                      Launch Dashboard <ArrowRight className="ml-2 h-5 w-5" />
                     </Link>
                   </Button>
                   <p className="text-sm text-muted-foreground mt-4">
-                    No credit card required • Free trial available
+                    2025 B.Tech Capstone Project &middot; Educational Research Tool
                   </p>
                 </CardContent>
               </Card>
@@ -218,15 +203,15 @@ export default function HomePage() {
       {/* Footer */}
       <footer className="border-t py-12 px-4 sm:px-6 lg:px-8">
         <div className="container mx-auto">
-          <div className="grid md:grid-cols-4 gap-8">
+          <div className="grid md:grid-cols-3 gap-8">
             <div className="md:col-span-2">
               <div className="flex items-center space-x-2 mb-4">
                 <BarChart3 className="h-8 w-8 text-primary" />
                 <span className="font-bold text-xl">InvestAI</span>
               </div>
               <p className="text-muted-foreground mb-4">
-                Empowering investors with AI-driven insights and multi-agent intelligence 
-                for smarter investment decisions.
+                Multi-agent equity research and portfolio recommendation system (capstone project, 2025).
+                Not financial advice.
               </p>
             </div>
             <div>
@@ -236,16 +221,9 @@ export default function HomePage() {
                 <li><Link href="/about" className="hover:text-foreground">About</Link></li>
               </ul>
             </div>
-            <div>
-              <h3 className="font-semibold mb-4">Account</h3>
-              <ul className="space-y-2 text-muted-foreground">
-                <li><Link href="/auth/login" className="hover:text-foreground">Sign In</Link></li>
-                <li><Link href="/auth/signup" className="hover:text-foreground">Sign Up</Link></li>
-              </ul>
-            </div>
           </div>
           <div className="border-t mt-8 pt-8 text-center text-muted-foreground">
-            <p>&copy; 2024 InvestAI. All rights reserved.</p>
+            <p>&copy; 2025 Multi-Agent Portfolio Manager Capstone Team.</p>
           </div>
         </div>
       </footer>
