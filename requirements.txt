@@ -1,0 +1,28 @@
+# Core LangChain & LLM
+langchain
+langchain-community
+langchain-google-genai
+python-dotenv
+
+# API Backend
+fastapi==0.104.1
+uvicorn==0.24.0
+pydantic==2.5.0
+python-multipart==0.0.6
+
+# Data & Market APIs
+pandas
+numpy
+requests
+yfinance
+yahooquery
+newsapi-python
+praw
+
+# ML / NLP / Technical Indicators
+torch
+scikit-learn
+joblib
+sentence-transformers
+ta-lib
+matplotlib
