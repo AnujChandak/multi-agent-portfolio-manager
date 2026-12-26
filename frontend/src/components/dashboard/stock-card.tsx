@@ -57,18 +57,22 @@ export function StockCard({ ticker, decision, confidence, positionSize, reasonin
   }
 
   const getRSIColor = (rsi: number | string) => {
-    if (typeof rsi === 'string') return 'text-gray-600'
+    if (typeof rsi !== 'number') return 'text-gray-600'
     if (rsi > 70) return 'text-red-600 font-semibold'
     if (rsi < 30) return 'text-green-600 font-semibold'
-    return 'text-gray-600'
+    return 'text-gray-900'
+  }
+
+  const getMACDColor = (macdHist: number | string) => {
+    if (typeof macdHist !== 'number') return 'text-gray-600'
+    return macdHist > 0 ? 'text-green-600' : 'text-red-600'
   }
 
   const getSentimentColor = (label?: string) => {
-    if (!label) return 'text-gray-600'
-    const lower = label.toLowerCase()
-    if (lower.includes('pos')) return 'text-green-600'
-    if (lower.includes('neg')) return 'text-red-600'
-    return 'text-gray-600'
+    const normalized = (label || '').toLowerCase()
+    if (normalized === 'positive') return 'text-green-600'
+    if (normalized === 'negative') return 'text-red-600'
+    return 'text-gray-700'
   }
 
   const getConfidenceColor = () => {
@@ -77,13 +81,22 @@ export function StockCard({ ticker, decision, confidence, positionSize, reasonin
     return 'text-orange-600'
   }
 
+  const formatPrediction = (val: string) => {
+    if (!val || val === 'N/A') return 'N/A'
+    return val.endsWith('%') ? val : `${val}%`
+  }
+
+  const smaSignal = (reasoning.sma_signal || 'N/A').toLowerCase()
+  const predictionLabel = formatPrediction(reasoning.ml_prediction)
+
   return (
     <Card className={`border-2 ${getDecisionColor()} transition-all hover:shadow-lg`}>
       <CardContent className="p-6">
+        {/* Header */}
         <div className="flex items-start justify-between mb-6">
           <div>
             <h3 className="text-2xl font-bold text-gray-900">{ticker}</h3>
-            <p className="text-sm text-gray-500 mt-1">Multi-Agent Analysis</p>
+            <p className="text-sm text-gray-500 mt-1">Multi-Agent Signal Summary</p>
           </div>
           <Badge className={`${getDecisionBadgeColor()} text-white px-4 py-2 text-sm font-semibold flex items-center gap-2`}>
             {getDecisionIcon()}
@@ -91,6 +104,7 @@ export function StockCard({ ticker, decision, confidence, positionSize, reasonin
           </Badge>
         </div>
 
+        {/* Key Metrics */}
         <div className="grid grid-cols-2 gap-4 mb-6">
           <div className="bg-white rounded-lg p-4 border border-gray-200">
             <p className="text-xs text-gray-500 uppercase tracking-wide mb-2">Confidence</p>
@@ -116,64 +130,72 @@ export function StockCard({ ticker, decision, confidence, positionSize, reasonin
           </div>
         </div>
 
+        {/* Model & Signal Breakdown */}
         <div className="space-y-3 mb-6">
-          <h4 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">Signal Breakdown</h4>
+          <h4 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">Signals &amp; Model Output</h4>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {/* SMA Signal */}
             <div className="bg-white rounded-lg p-3 border border-gray-200">
               <div className="flex items-center justify-between">
                 <span className="text-xs text-gray-500">SMA (45%)</span>
-                {reasoning.sma_signal.toLowerCase() === 'buy' && <ArrowUpRight className="h-4 w-4 text-green-500" />}
-                {reasoning.sma_signal.toLowerCase() === 'sell' && <ArrowDownRight className="h-4 w-4 text-red-500" />}
+                {smaSignal === 'buy' && <ArrowUpRight className="h-4 w-4 text-green-500" />}
+                {smaSignal === 'sell' && <ArrowDownRight className="h-4 w-4 text-red-500" />}
               </div>
-              <p className="text-sm font-semibold text-gray-900 mt-1 capitalize">{reasoning.sma_signal}</p>
+              <p className="text-sm font-semibold text-gray-900 mt-1 capitalize">{reasoning.sma_signal || 'N/A'}</p>
             </div>
 
+            {/* RSI */}
             <div className="bg-white rounded-lg p-3 border border-gray-200">
-              <span className="text-xs text-gray-500">RSI 14 (20%)</span>
+              <span className="text-xs text-gray-500">RSI-14 (20%)</span>
               <p className={`text-sm font-semibold mt-1 ${getRSIColor(reasoning.rsi)}`}>
                 {typeof reasoning.rsi === 'number' ? reasoning.rsi.toFixed(2) : reasoning.rsi}
               </p>
             </div>
 
+            {/* MACD */}
             <div className="bg-white rounded-lg p-3 border border-gray-200">
               <span className="text-xs text-gray-500">MACD Hist (15%)</span>
-              <p className={`text-sm font-semibold mt-1 ${
-                typeof reasoning.macd_hist === 'number' && reasoning.macd_hist > 0
-                  ? 'text-green-600'
-                  : 'text-red-600'
-              }`}>
+              <p className={`text-sm font-semibold mt-1 ${getMACDColor(reasoning.macd_hist)}`}>
                 {typeof reasoning.macd_hist === 'number'
                   ? reasoning.macd_hist.toFixed(2)
                   : reasoning.macd_hist}
               </p>
             </div>
 
+            {/* FinBERT Sentiment */}
             <div className="bg-white rounded-lg p-3 border border-gray-200">
-              <span className="text-xs text-gray-500">Sentiment (10%)</span>
-              <p className={`text-sm font-semibold mt-1 ${getSentimentColor(reasoning.sentiment_label)}`}>
+              <span className="text-xs text-gray-500">FinBERT (10%)</span>
+              <p className={`text-sm font-semibold mt-1 capitalize ${getSentimentColor(reasoning.sentiment_label)}`}>
                 {reasoning.sentiment_label || 'N/A'}
-                {typeof reasoning.sentiment_score === 'number'
-                  ? ` (${reasoning.sentiment_score.toFixed(2)})`
-                  : ''}
+                {typeof reasoning.sentiment_score === 'number' && (
+                  <span className="ml-1 text-xs font-normal text-gray-500">
+                    ({reasoning.sentiment_score >= 0 ? '+' : ''}{reasoning.sentiment_score.toFixed(2)})
+                  </span>
+                )}
               </p>
             </div>
 
-            <div className="bg-white rounded-lg p-3 border border-gray-200">
-              <span className="text-xs text-gray-500">LSTM Next-Day (10%)</span>
-              <p className={`text-sm font-semibold mt-1 ${
-                reasoning.ml_prediction.startsWith('+')
-                  ? 'text-green-600'
-                  : reasoning.ml_prediction.startsWith('-')
-                  ? 'text-red-600'
-                  : 'text-gray-600'
-              }`}>
-                {reasoning.ml_prediction === 'N/A' ? 'N/A' : `${reasoning.ml_prediction}%`}
-              </p>
+            {/* LSTM Next-Day Return */}
+            <div className="bg-white rounded-lg p-3 border border-gray-200 col-span-2 sm:col-span-2">
+              <span className="text-xs text-gray-500">BalancedLSTM Next-Day (10%)</span>
+              <div className="flex items-baseline justify-between mt-1">
+                <p className={`text-sm font-semibold ${
+                  predictionLabel.startsWith('+')
+                    ? 'text-green-600'
+                    : predictionLabel.startsWith('-')
+                    ? 'text-red-600'
+                    : 'text-gray-600'
+                }`}>
+                  {predictionLabel}
+                </p>
+                <span className="text-[11px] text-gray-400">Triggers at |return| &ge; 0.5%</span>
+              </div>
             </div>
           </div>
         </div>
 
+        {/* News Section */}
         {news && news.length > 0 && (
           <div className="border-t border-gray-200 pt-4">
             <h4 className="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-3">Recent News</h4>
@@ -186,7 +208,7 @@ export function StockCard({ ticker, decision, confidence, positionSize, reasonin
                   rel="noopener noreferrer"
                   className="block text-sm text-blue-600 hover:text-blue-800 hover:underline line-clamp-2"
                 >
-                  &bull; {item.title}
+                  • {item.title}
                 </a>
               ))}
             </div>

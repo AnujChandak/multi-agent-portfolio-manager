@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import Navbar from '@/components/navbar'
 import { agentAPI } from '@/lib/fastapi'
@@ -19,18 +20,19 @@ interface Company {
 }
 
 export default function DashboardPage() {
+  // Sector mapping
   const SECTOR_OPTIONS = useMemo(() => ({
-    ms_technology: 'Technology',
-    ms_financial_services: 'Financial Services',
-    ms_healthcare: 'Healthcare',
-    ms_consumer_cyclical: 'Consumer Cyclical',
-    ms_communication_services: 'Communication Services',
-    ms_industrials: 'Industrials',
-    ms_consumer_defensive: 'Consumer Defensive',
-    ms_utilities: 'Utilities',
-    ms_real_estate: 'Real Estate',
-    ms_basic_materials: 'Basic Materials',
-    ms_energy: 'Energy',
+    "ms_technology": "Technology",
+    "ms_financial_services": "Financial Services",
+    "ms_healthcare": "Healthcare",
+    "ms_consumer_cyclical": "Consumer Cyclical",
+    "ms_communication_services": "Communication Services",
+    "ms_industrials": "Industrials",
+    "ms_consumer_defensive": "Consumer Defensive",
+    "ms_utilities": "Utilities",
+    "ms_real_estate": "Real Estate",
+    "ms_basic_materials": "Basic Materials",
+    "ms_energy": "Energy",
   }), [])
 
   // Phase 1: Shortlisting State
@@ -39,77 +41,82 @@ export default function DashboardPage() {
   const [shortlisting, setShortlisting] = useState(false)
   const [shortlistedCompanies, setShortlistedCompanies] = useState<Company[]>([])
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>([])
-
-  // Phase 2: Investor Profile & Analysis State
+  
+  // Analysis State
   const [riskTolerance, setRiskTolerance] = useState<'low' | 'medium' | 'high'>('medium')
   const [investmentHorizon, setInvestmentHorizon] = useState<'short_term' | 'medium_term' | 'long_term'>('medium_term')
   const [analyzing, setAnalyzing] = useState(false)
   const [analysisResults, setAnalysisResults] = useState<any>(null)
-  const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
+  // Phase 1: Shortlist Companies
   const handleShortlist = async () => {
     setShortlisting(true)
-    setErrorMsg(null)
     setShortlistedCompanies([])
     setSelectedCompanies([])
     setAnalysisResults(null)
-
+    
     try {
-      const sectorName = SECTOR_OPTIONS[sector as keyof typeof SECTOR_OPTIONS] || sector
+      // Convert the sector key to the display name for the API if needed
+      const sectorName = SECTOR_OPTIONS[sector as keyof typeof SECTOR_OPTIONS] || sector;
       const response = await agentAPI.shortlistCompanies(sectorName, companyCount)
       if (response.status === 'success' && response.data) {
         setShortlistedCompanies(response.data)
+        // Auto-select all companies by default
         setSelectedCompanies(response.data.map((c: Company) => c.symbol))
       }
     } catch (error) {
       console.error('Error shortlisting companies:', error)
-      setErrorMsg('Failed to shortlist companies. Make sure the FastAPI backend is running on port 8000.')
+      alert('Failed to shortlist companies. Please try again.')
     } finally {
       setShortlisting(false)
     }
   }
 
+  // Toggle company selection
   const toggleCompanySelection = (symbol: string) => {
-    setSelectedCompanies(prev =>
-      prev.includes(symbol)
+    setSelectedCompanies(prev => 
+      prev.includes(symbol) 
         ? prev.filter(s => s !== symbol)
         : [...prev, symbol]
     )
   }
 
+  // Format recommendation text
   const formatRecommendation = (text: string) => {
     return text
-      .replace(/\\n/g, '\n')
-      .replace(/\\"/g, '"')
-      .replace(/={20,}/g, '')
-      .replace(/-{20,}/g, '')
+      .replace(/\\n/g, '\n')  // Convert literal \n to actual newlines
+      .replace(/\\"/g, '"')   // Convert escaped quotes to actual quotes
+      .replace(/={20,}/g, '')  // Remove long sequences of = symbols
+      .replace(/-{20,}/g, '')  // Remove long sequences of - symbols
       .trim()
   }
 
+  // Analyze Selected Companies
   const handleAnalyze = async () => {
     if (selectedCompanies.length === 0) {
-      setErrorMsg('Please select at least one company to analyze.')
+      alert('Please select at least one company to analyze')
       return
     }
 
     setAnalyzing(true)
-    setErrorMsg(null)
     setAnalysisResults(null)
-
+    
     try {
-      const sectorName = SECTOR_OPTIONS[sector as keyof typeof SECTOR_OPTIONS] || sector
-      const response = await agentAPI.analyzeCompanies(selectedCompanies, {
-        risk_tolerance: riskTolerance,
-        investment_horizon: investmentHorizon,
-        preferred_sectors: [sectorName],
-      })
-
+      const response = await agentAPI.analyzeCompanies(
+        selectedCompanies,
+        {
+          risk_tolerance: riskTolerance,
+          investment_horizon: investmentHorizon,
+          preferred_sectors: [sector]
+        }
+      )
+      
       if (response.status === 'success' && response.data) {
         setAnalysisResults(response.data)
       }
     } catch (error) {
       console.error('Error analyzing companies:', error)
-      setErrorMsg('Failed to analyze companies. Check backend logs and API keys in .env.')
+      alert('Failed to analyze companies. Please try again.')
     } finally {
       setAnalyzing(false)
     }
@@ -119,35 +126,38 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-gray-50">
       <Navbar />
       <main className="container mx-auto px-4 py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">AI Portfolio Manager</h1>
-          <p className="text-gray-600">
-            Two-phase research workflow &middot; SMA 45% &bull; RSI 20% &bull; MACD 15% &bull; FinBERT Sentiment 10% &bull; PyTorch LSTM 10%
-          </p>
+        <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">AI Portfolio Manager</h1>
+            <p className="text-gray-600">
+              Shortlist sector leaders and run technical, FinBERT sentiment, and PyTorch BalancedLSTM analysis
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Badge variant="secondary">SMA 45%</Badge>
+            <Badge variant="secondary">RSI 20%</Badge>
+            <Badge variant="secondary">MACD 15%</Badge>
+            <Badge variant="secondary">FinBERT 10%</Badge>
+            <Badge variant="secondary">LSTM 10%</Badge>
+          </div>
         </div>
 
-        {errorMsg && (
-          <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            {errorMsg}
-          </div>
-        )}
-
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Phase 1 & 2 Controls */}
-          <div className="lg:col-span-1 space-y-6">
-            <Card>
+          {/* Phase 1: Shortlisting Panel */}
+          <div className="lg:col-span-1">
+            <Card className="mb-6">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Building2 className="h-5 w-5" />
-                  Phase 1: Shortlist Companies
+                  Shortlist Companies
                 </CardTitle>
-                <CardDescription>Select sector and number of candidates</CardDescription>
+                <CardDescription>Select sector and number of companies</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium mb-1">Sector</label>
-                  <select
-                    className="w-full p-2 border rounded-md bg-white"
+                  <select 
+                    className="w-full p-2 border rounded-md"
                     value={sector}
                     onChange={(e) => setSector(e.target.value)}
                     disabled={shortlisting}
@@ -162,17 +172,17 @@ export default function DashboardPage() {
 
                 <div>
                   <label className="block text-sm font-medium mb-1">Number of Companies</label>
-                  <Input
+                  <Input 
                     type="number"
                     value={companyCount}
-                    onChange={(e) => setCompanyCount(Math.min(50, Math.max(5, Number(e.target.value) || 5)))}
+                    onChange={(e) => setCompanyCount(Number(e.target.value))}
                     min="5"
                     max="50"
                     disabled={shortlisting}
                   />
                 </div>
 
-                <Button
+                <Button 
                   className="w-full"
                   onClick={handleShortlist}
                   disabled={shortlisting}
@@ -189,12 +199,13 @@ export default function DashboardPage() {
               </CardContent>
             </Card>
 
+            {/* Run Analysis Button */}
             {shortlistedCompanies.length > 0 && (
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <TrendingUp className="h-5 w-5" />
-                    Phase 2: Run Analysis
+                    Run Analysis
                   </CardTitle>
                   <CardDescription>
                     {selectedCompanies.length} {selectedCompanies.length === 1 ? 'company' : 'companies'} selected
@@ -204,32 +215,34 @@ export default function DashboardPage() {
                   <div>
                     <label className="block text-sm font-medium mb-1">Risk Tolerance</label>
                     <select
-                      className="w-full p-2 border rounded-md bg-white"
+                      className="w-full p-2 border rounded-md"
                       value={riskTolerance}
                       onChange={(e) => setRiskTolerance(e.target.value as 'low' | 'medium' | 'high')}
                       disabled={analyzing}
                     >
-                      <option value="low">Low (Conservative)</option>
-                      <option value="medium">Medium (Balanced)</option>
-                      <option value="high">High (Aggressive)</option>
+                      <option value="low">Low</option>
+                      <option value="medium">Medium</option>
+                      <option value="high">High</option>
                     </select>
                   </div>
 
                   <div>
                     <label className="block text-sm font-medium mb-1">Investment Horizon</label>
                     <select
-                      className="w-full p-2 border rounded-md bg-white"
+                      className="w-full p-2 border rounded-md"
                       value={investmentHorizon}
-                      onChange={(e) => setInvestmentHorizon(e.target.value as 'short_term' | 'medium_term' | 'long_term')}
+                      onChange={(e) =>
+                        setInvestmentHorizon(e.target.value as 'short_term' | 'medium_term' | 'long_term')
+                      }
                       disabled={analyzing}
                     >
-                      <option value="short_term">Short-term (&lt; 1 year)</option>
-                      <option value="medium_term">Medium-term (1–3 years)</option>
-                      <option value="long_term">Long-term (3+ years)</option>
+                      <option value="short_term">Short Term</option>
+                      <option value="medium_term">Medium Term</option>
+                      <option value="long_term">Long Term</option>
                     </select>
                   </div>
 
-                  <Button
+                  <Button 
                     className="w-full"
                     onClick={handleAnalyze}
                     disabled={analyzing || selectedCompanies.length === 0}
@@ -250,138 +263,146 @@ export default function DashboardPage() {
 
           {/* Results Panel */}
           <div className="lg:col-span-2 space-y-6">
+            {/* Shortlisted Companies */}
             {shortlistedCompanies.length > 0 && (
               <Card>
                 <CardHeader>
                   <CardTitle>Shortlisted Companies</CardTitle>
                   <CardDescription>
-                    Click cards to toggle which tickers are sent to the analysis pipeline
+                    Select companies to analyze (click to toggle)
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                    {shortlistedCompanies.map((company) => {
-                      const displayName = company.shortName || company.name
-                      return (
-                        <button
-                          key={company.symbol}
-                          onClick={() => toggleCompanySelection(company.symbol)}
-                          className={`p-3 rounded-lg border-2 transition-all text-left ${
-                            selectedCompanies.includes(company.symbol)
-                              ? 'border-blue-500 bg-blue-50'
-                              : 'border-gray-200 hover:border-gray-300'
-                          }`}
-                          disabled={analyzing}
-                        >
-                          <div className="flex items-start justify-between">
-                            <div>
-                              <div className="font-semibold text-sm">{company.symbol}</div>
-                              {displayName && (
-                                <div className="text-xs text-gray-600 mt-1 line-clamp-2">
-                                  {displayName}
-                                </div>
-                              )}
-                            </div>
-                            {selectedCompanies.includes(company.symbol) && (
-                              <CheckCircle2 className="h-4 w-4 text-blue-500 flex-shrink-0" />
+                    {shortlistedCompanies.map((company) => (
+                      <button
+                        key={company.symbol}
+                        onClick={() => toggleCompanySelection(company.symbol)}
+                        className={`p-3 rounded-lg border-2 transition-all text-left ${
+                          selectedCompanies.includes(company.symbol)
+                            ? 'border-blue-500 bg-blue-50'
+                            : 'border-gray-200 hover:border-gray-300'
+                        }`}
+                        disabled={analyzing}
+                      >
+                        <div className="flex items-start justify-between">
+                          <div>
+                            <div className="font-semibold text-sm">{company.symbol}</div>
+                            {(company.shortName || company.name) && (
+                              <div className="text-xs text-gray-600 mt-1 line-clamp-2">
+                                {company.shortName || company.name}
+                              </div>
                             )}
                           </div>
-                        </button>
-                      )
-                    })}
+                          {selectedCompanies.includes(company.symbol) && (
+                            <CheckCircle2 className="h-4 w-4 text-blue-500 flex-shrink-0" />
+                          )}
+                        </div>
+                      </button>
+                    ))}
                   </div>
                 </CardContent>
               </Card>
             )}
 
+            {/* Analysis Results */}
             {analysisResults && (
-              <Tabs defaultValue="cards" className="w-full">
-                <TabsList className="grid w-full grid-cols-2 mb-6">
-                  <TabsTrigger value="cards">Stock Cards</TabsTrigger>
-                  <TabsTrigger value="detailed">Detailed Analysis</TabsTrigger>
-                </TabsList>
+              <div className="space-y-6">
+                <Tabs defaultValue="cards" className="w-full">
+                  <TabsList className="grid w-full grid-cols-2 mb-6">
+                    <TabsTrigger value="cards">Stock Cards</TabsTrigger>
+                    <TabsTrigger value="detailed">Detailed Analysis</TabsTrigger>
+                  </TabsList>
 
-                <TabsContent value="cards" className="space-y-4">
-                  {(() => {
-                    try {
-                      let parsedData = analysisResults.recommendation
-                      if (typeof parsedData === 'string') {
-                        parsedData = JSON.parse(parsedData)
-                      } else if (parsedData?.content) {
-                        parsedData = JSON.parse(parsedData.content)
-                      }
+                  {/* Stock Cards View */}
+                  <TabsContent value="cards" className="space-y-4">
+                    {(() => {
+                      try {
+                        // Parse the recommendation if it's a string
+                        let parsedData = analysisResults.recommendation;
+                        if (typeof parsedData === 'string') {
+                          parsedData = JSON.parse(parsedData);
+                        } else if (parsedData?.content) {
+                          parsedData = JSON.parse(parsedData.content);
+                        }
 
-                      const structuredData = parsedData?.structured_data || []
-                      if (structuredData.length === 0) {
+                        const structuredData = parsedData?.structured_data || [];
+                        
+                        if (structuredData.length === 0) {
+                          return (
+                            <Card>
+                              <CardContent className="p-6">
+                                <p className="text-gray-500">No structured data available</p>
+                              </CardContent>
+                            </Card>
+                          );
+                        }
+
+                        return structuredData.map((stock: any) => (
+                          <StockCard
+                            key={stock.ticker}
+                            ticker={stock.ticker}
+                            decision={stock.decision}
+                            confidence={stock.confidence}
+                            positionSize={stock.position_size}
+                            reasoning={stock.reasoning}
+                            news={stock.news}
+                          />
+                        ));
+                      } catch (error) {
+                        console.error('Error parsing structured data:', error);
                         return (
                           <Card>
                             <CardContent className="p-6">
-                              <p className="text-gray-500">No structured data available</p>
+                              <p className="text-red-500">Error parsing analysis results</p>
                             </CardContent>
                           </Card>
-                        )
+                        );
                       }
+                    })()}
+                  </TabsContent>
 
-                      return structuredData.map((stock: any) => (
-                        <StockCard
-                          key={stock.ticker}
-                          ticker={stock.ticker}
-                          decision={stock.decision}
-                          confidence={stock.confidence}
-                          positionSize={stock.position_size}
-                          reasoning={stock.reasoning}
-                          news={stock.news}
-                        />
-                      ))
-                    } catch (error) {
-                      console.error('Error parsing structured data:', error)
-                      return (
-                        <Card>
-                          <CardContent className="p-6">
-                            <p className="text-red-500">Error parsing analysis results</p>
-                          </CardContent>
-                        </Card>
-                      )
-                    }
-                  })()}
-                </TabsContent>
-
-                <TabsContent value="detailed">
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>Detailed Portfolio Analysis</CardTitle>
-                      <CardDescription>Gemini 2.5 Flash rationale over deterministic agent signals</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-6">
-                        <div className="text-gray-700 whitespace-pre-wrap leading-relaxed text-sm break-words overflow-hidden">
-                          {(() => {
-                            try {
-                              let parsedData = analysisResults.recommendation
-                              if (typeof parsedData === 'string') {
-                                parsedData = JSON.parse(parsedData)
-                              } else if (parsedData?.content) {
-                                parsedData = JSON.parse(parsedData.content)
-                              }
-                              const llmAnalysis = parsedData?.llm_analysis || 'No analysis available'
-                              return formatRecommendation(llmAnalysis)
-                            } catch {
-                              const content =
-                                typeof analysisResults.recommendation === 'object' &&
-                                analysisResults.recommendation?.content
-                                  ? analysisResults.recommendation.content
-                                  : JSON.stringify(analysisResults.recommendation, null, 2)
-                              return formatRecommendation(content)
-                            }
-                          })()}
+                  {/* Detailed Analysis View */}
+                  <TabsContent value="detailed">
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>📊 Detailed Portfolio Analysis</CardTitle>
+                        <CardDescription>AI-generated investment recommendations</CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-6">
+                          <div className="prose prose-sm max-w-none">
+                            <div className="text-gray-700 whitespace-pre-wrap leading-relaxed text-sm break-words overflow-hidden">
+                              {(() => {
+                                try {
+                                  let parsedData = analysisResults.recommendation;
+                                  if (typeof parsedData === 'string') {
+                                    parsedData = JSON.parse(parsedData);
+                                  } else if (parsedData?.content) {
+                                    parsedData = JSON.parse(parsedData.content);
+                                  }
+                                  
+                                  const llmAnalysis = parsedData?.llm_analysis || 'No analysis available';
+                                  return formatRecommendation(llmAnalysis);
+                                } catch (error) {
+                                  const content = typeof analysisResults.recommendation === 'object' && analysisResults.recommendation.content
+                                    ? analysisResults.recommendation.content
+                                    : JSON.stringify(analysisResults.recommendation, null, 2);
+                                  return formatRecommendation(content);
+                                }
+                              })()}
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </TabsContent>
-              </Tabs>
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+                </Tabs>
+              </div>
             )}
 
+
+            {/* Empty State */}
             {shortlistedCompanies.length === 0 && !analysisResults && (
               <Card>
                 <CardContent className="py-12">

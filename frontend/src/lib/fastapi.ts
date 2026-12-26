@@ -1,4 +1,5 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') || 'http://localhost:8000'
 
 export interface InvestorProfile {
   risk_tolerance: 'low' | 'medium' | 'high' | string
@@ -6,26 +7,35 @@ export interface InvestorProfile {
   preferred_sectors: string[]
 }
 
-async function postJSON<T>(path: string, body: unknown): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    headers: {
+      'Content-Type': 'application/json',
+      ...(init?.headers || {}),
+    },
+    ...init,
   })
-  if (!res.ok) {
-    const detail = await res.text().catch(() => res.statusText)
-    throw new Error(`API ${res.status}: ${detail}`)
+
+  if (!response.ok) {
+    const errorText = await response.text().catch(() => '')
+    throw new Error(errorText || `Request failed with status ${response.status}`)
   }
-  return res.json()
+
+  return response.json() as Promise<T>
 }
 
 export const agentAPI = {
+  healthCheck: () => request<{ status: string }>('/health'),
+
   shortlistCompanies: (sector: string, top_n: number) =>
-    postJSON<{ status: string; data: any[] }>('/agents/shortlist', { sector, top_n }),
+    request<{ status: string; data: any[] }>('/agents/shortlist', {
+      method: 'POST',
+      body: JSON.stringify({ sector, top_n }),
+    }),
 
   analyzeCompanies: (tickers: string[], investor_profile: InvestorProfile) =>
-    postJSON<{ status: string; data: any }>('/agents/analyze-companies', {
-      tickers,
-      investor_profile,
+    request<{ status: string; data: any }>('/agents/analyze-companies', {
+      method: 'POST',
+      body: JSON.stringify({ tickers, investor_profile }),
     }),
 }
